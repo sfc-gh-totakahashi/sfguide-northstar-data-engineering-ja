@@ -74,7 +74,7 @@ Snowflake のハンズオン「[Snowflake Northstar: Data Engineering with Snowf
 >   ```
 > - **API 統合が選べない：** 画面の右上のロールが `ACCOUNTADMIN` になっているか確かめます。API 統合は、今のロールで使えるものだけが表示されます。
 > - **GitHub への push：** 公開リポジトリから作ったワークスペースは、GitHub に push できません。ハンズオンには影響しません。ノートブックの編集と実行はできます。
-> - **後片付け：** API 統合は、ノートブックの後片付けでは削除されません。後片付けのあとに、ワークシートで `DROP API INTEGRATION IF EXISTS GITHUB_NORTHSTAR_JA;` を実行してください。
+> - **後片付け：** API 統合 `GITHUB_NORTHSTAR_JA` は、ノートブックの後片付けのセルで削除されます（`DROP API INTEGRATION IF EXISTS GITHUB_NORTHSTAR_JA;`）。
 
 ### 方法2：ファイルをダウンロードしてアップロードする
 
