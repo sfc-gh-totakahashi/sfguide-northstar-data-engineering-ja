@@ -17,7 +17,7 @@ Snowflake のハンズオン「[Snowflake Northstar: Data Engineering with Snowf
 
 イベントでは、AI の機能（CoCo、Cortex Agent など）を使えるようにした専用のトライアルを使います。通常のトライアル（セルフサービスのトライアル）では、AI の機能は最初は使えません。クレジットカードを登録すると使えます。登録しても、有料のアカウントには切り替わらず、トライアル期間も変わりません。
 
-> **業務で使っているアカウントでは実行しないでください。** データベース `TASTY_BYTES` を作り、アカウントの設定 `CORTEX_ENABLED_CROSS_REGION` を変更します。
+> **業務で使っているアカウントでは実行しないでください。** データベース `TASTY_BYTES` を作り、アカウントの設定 `CORTEX_ENABLED_CROSS_REGION` を変更します。「ノートブックの準備」の方法1では、API 統合 `GITHUB_NORTHSTAR_JA` も作ります。
 
 ## トライアルアカウントの作り方
 
@@ -29,7 +29,56 @@ Snowflake のハンズオン「[Snowflake Northstar: Data Engineering with Snowf
 
 ## ノートブックの準備
 
-1. 配布の URL から `data-eng-coco.ipynb` をダウンロードします。ファイル名が `.ipynb` で終わっていることを確かめます（`.ipynb.txt` などになっていたら、名前を直します）。
+ノートブックの準備には、次の2つの方法があります。どちらで準備しても、ハンズオンの内容は同じです。
+
+- **方法1：** この GitHub リポジトリから、ワークスペースを直接作ります。ファイルのダウンロードは要りません。
+- **方法2：** ノートブックのファイルをダウンロードして、ワークスペースにアップロードします。
+
+どちらの方法でも、画面の右上のロールは `ACCOUNTADMIN` にしておきます。
+
+### 方法1：GitHub リポジトリから直接作る
+
+まず、Snowflake が GitHub に接続するための **API 統合**を作ります。次に、その API 統合を使って、このリポジトリからワークスペースを作ります。
+
+1. Snowsight の左のメニューで **ワークスペース（Workspaces）** を開きます（**プロジェクト（Projects）** の中にある場合もあります）。
+2. ワークスペースのメニュー（左上のワークスペース名）で **From Git repository** を選びます。
+3. **Create workspace from Git repository** の画面で、次のように入力します。
+
+   | 項目 | 入力する値 |
+   |---|---|
+   | **Repository URL** | `https://github.com/sfc-gh-totakahashi/sfguide-northstar-data-engineering-ja` |
+   | **Workspace name** | 好きな名前（例：`northstar-handson-ja`） |
+
+4. 「No API integration available」と表示されたら、**＋ API Integration** を押します。**Create API Integration** の画面で次のように入力して、**Create** を押します。
+
+   | 項目 | 入力する値 |
+   |---|---|
+   | **Name** | `GITHUB_NORTHSTAR_JA` |
+   | **Allowed prefixes** | `https://github.com/sfc-gh-totakahashi`（欄にはじめから `https://` が入っています。`https://https://` にならないようにします） |
+   | **Allowed authentication secrets** | **None** |
+   | **OAuth authentication** | チェックしない |
+   | **Comment** | 空欄のままでかまいません |
+
+5. 元の画面に戻ったら、**API Integration** で `GITHUB_NORTHSTAR_JA` を選びます。認証の方法で **Public repository** を選び、**Create** を押します。
+6. できたワークスペースのファイル一覧で `data-eng-coco.ipynb` をクリックして開き、ノートブックの冒頭の説明に従って進めます。
+
+> **補足：**
+> - **画面で作る代わりに SQL で作る：** 手順4の API 統合は、ワークシートで次の SQL を実行して作ることもできます。作ったあとで手順2から始めると、手順5で `GITHUB_NORTHSTAR_JA` を選べます。
+>   ```sql
+>   USE ROLE ACCOUNTADMIN;
+>
+>   CREATE OR REPLACE API INTEGRATION GITHUB_NORTHSTAR_JA
+>     API_PROVIDER = git_https_api
+>     API_ALLOWED_PREFIXES = ('https://github.com/sfc-gh-totakahashi')
+>     ENABLED = TRUE;
+>   ```
+> - **API 統合が選べない：** 画面の右上のロールが `ACCOUNTADMIN` になっているか確かめます。API 統合は、今のロールで使えるものだけが表示されます。
+> - **GitHub への push：** 公開リポジトリから作ったワークスペースは、GitHub に push できません。ハンズオンには影響しません。ノートブックの編集と実行はできます。
+> - **後片付け：** API 統合は、ノートブックの後片付けでは削除されません。後片付けのあとに、ワークシートで `DROP API INTEGRATION IF EXISTS GITHUB_NORTHSTAR_JA;` を実行してください。
+
+### 方法2：ファイルをダウンロードしてアップロードする
+
+1. 配布の URL から `data-eng-coco.ipynb` をダウンロードします。このリポジトリから取る場合は、ファイルのページを開き、**Download raw file**（ダウンロードのアイコン）を押します。ファイル名が `.ipynb` で終わっていることを確かめます（`.ipynb.txt` などになっていたら、名前を直します）。
 2. Snowsight の左のメニューで **ワークスペース（Workspaces）** を開きます（**プロジェクト（Projects）** の中にある場合もあります）。
 3. ワークスペース（My Workspace のままでかまいません）のファイル一覧で **＋（Add new）** → **ファイルをアップロード（Upload Files）** を選び、ダウンロードしたファイルを選びます。
 4. 一覧に表示された `data-eng-coco.ipynb` をクリックして開き、ノートブックの冒頭の説明に従って進めます。
